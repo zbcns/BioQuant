@@ -1,0 +1,41 @@
+# Installed dependencies and local builds
+node_modules/
+dist/
+.build-cache/
+build-tools/
+backup-*/
+*.exe
+*.zip
+*.log
+playwright-report/
+test-results/
+coverage/
+
+# Local configuration, saved projects and laboratory exports
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+test-project.json
+*.bioquant
+/data/
+/projects/
+/exports/
+*.tif
+*.tiff
+*.czi
+*.nd2
+*.lif
+*.csv
+*.xlsx
+*.png
+*.jpg
+*.jpeg
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
