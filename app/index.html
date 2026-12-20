@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="if-profile-plot.js"></script>
 <script src="if-roi-export.js"></script>
-<title>BioQuant 实验图像分析 · 开发预览版</title>
+<title>BioQuant 科研工作台 · 0.5.0</title>
 <style>
   :root{
     --bg:#f7f8fa; --panel:#ffffff; --line:#e3e6eb; --ink:#1f2329;
@@ -100,14 +100,12 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>BioQuant 实验图像分析 <span class="pill">0.4.6 开发预览版 · 本地处理</span>
-  <a href="./help.html" target="BioQuantHelp" style="float:right;font-size:14px;color:var(--brand)">使用说明 ↗</a></h1>
-  <p>WB 条带分析 · 免疫荧光共定位 · 荧光区域定量与核对象计数 · qPCR。新增定量功能位于第⑤页。</p>
-</header>
-
+<header><h1><button id="brand" title="返回工作台"><i></i>BioQuant</button><span id="crumb">科研工作台</span></h1>
+<div id="saveBar" hidden><button id="saveLocal">保存项目</button><button id="exportProject">导出 JSON</button></div>
+<button id="importProject">打开项目</button><input id="openJson" type="file" accept=".json" hidden>
+<a href="./help.html" target="BioQuantHelp">使用说明 ↗</a></header>
 <div class="tabs">
-  <button class="tab on" id="btnModeCtrl">① 内参图（算上样倍数）</button>
+  <button class="tab on" id="btnModeCtrl">内参图（算上样倍数）</button>
   <button class="tab" id="btnModeTgt">② 目标蛋白图（做归一化）</button>
   <button class="tab iftab" id="btnModeIF">③ 免疫荧光共定位</button>
   <button class="tab qpcrtab" id="btnModeQpcr">④ QRT-PCR 数据分析</button>
@@ -153,7 +151,7 @@
       <div class="row">
         <button class="primary" id="btnCompute">计算归一化倍数</button>
       </div>
-      <div class="note">参考泳道即你说的"相对好看的条带"（也可直接双击图上某个框设为参考）。倍数 = 该泳道 area ÷ 参考泳道 area。倍数越偏离 1，说明上样越不均。</div>
+      <div class="note">双击泳道框可设为参考。倍数 = 该泳道 area ÷ 参考泳道 area。倍数越偏离 1，说明上样越不均。</div>
     </div>
   </div>
 
@@ -386,71 +384,7 @@
   </div>
 </div>
 
-<div class="wrap" id="qpcrWrap" style="display:none">
-  <div>
-    <div class="card">
-      <h2><span class="tag qpcrtag">QPCR</span> QRT-PCR 数据录入</h2>
-      <div class="canvas-hint">粘贴 Excel / 文本数据（Tab 或逗号分隔）：<b>第 1 行 = 样本/组名，第 1 列 = 基因名，其余为各重复 Ct（同一单元格内用逗号分隔）</b>。点「解析并生成表格」后可逐格微调，再「计算」。</div>
-      <textarea id="qpcrPaste" rows="7" style="width:100%;font-family:monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff"></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="primary" id="qpcrParse">解析并生成表格</button>
-        <button class="ghost" id="qpcrExample">填入示例数据</button>
-        <button class="ghost" id="qpcrClear">清空</button>
-      </div>
-      <div id="qpcrGrid" style="margin-top:10px;overflow:auto"></div>
-    </div>
-
-    <div class="card">
-      <h2>参数</h2>
-      <div class="row">
-        <label>内参基因(reference)</label>
-        <select id="qpcrRef"></select>
-        <label>对照组(基准)</label>
-        <select id="qpcrCtrl"></select>
-      </div>
-      <div class="row">
-        <label>扩增效率 E</label>
-        <input type="number" id="qpcrE" min="0.5" max="2" step="0.01" value="1">
-        <span class="fmt">（E=1 即 100% 效率 → RQ = 2<sup>-ΔΔCt</sup>；若实测效率 90% 则填 0.9）</span>
-      </div>
-      <div class="row">
-        <label>误差表示</label>
-        <select id="qpcrErr"><option value="sd">标准差 SD</option><option value="sem">标准误 SEM</option></select>
-        <label>统计检验</label>
-        <select id="qpcrTest"><option value="ttest">与对照 t 检验</option><option value="none">不检验</option></select>
-      </div>
-      <div class="row">
-        <button class="primary" id="qpcrCalc">计算相对表达量</button>
-      </div>
-      <div class="note">方法：ΔCt = Ct(目的) − Ct(内参)（按重复配对）；ΔΔCt = ΔCt(样本) − ΔΔCt(对照)；相对表达量 RQ = (1+E)<sup>−ΔΔCt</sup>，对照组 RQ=1。误差与显著性由重复间 ΔCt 变异传播得到。</div>
-    </div>
-  </div>
-
-  <div>
-    <div class="card">
-      <h2>相对表达量结果</h2>
-      <div id="qpcrResult"><span class="muted">尚未计算。</span></div>
-    </div>
-    <div class="card">
-      <h2>柱状图（均值 ± 误差，对照组=1）</h2>
-      <canvas id="qpcrChart" style="width:100%;max-width:760px;background:#fff;border:1px solid var(--line);border-radius:6px"></canvas>
-      <div class="row" style="margin-top:8px">
-        <button class="ghost" id="qpcrCsv">导出 CSV</button>
-        <button class="ghost" id="qpcrPng">导出 PNG</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>说明（对应实验流程）</h2>
-      <div class="steps">
-        <span class="badge">1</span> 设计引物，内参选 GAPDH / β-actin 等稳定基因<br>
-        <span class="badge">2</span> 跑 QRT-PCR，记录各样本重复 Ct 值（本工具：粘贴录入）<br>
-        <span class="badge">3</span> ΔCt 法相对定量（本工具：自动算 ΔCt / ΔΔCt / RQ）<br>
-        <span class="badge">4</span> GraphPad Prism 作图：Column 表 → 均值±SD 柱状图 + 显著性（本工具：下方柱状图直接出）<br>
-        <span class="badge">5</span> 导出 PNG / CSV 用于论文
-      </div>
-    </div>
-  </div>
-</div>
+<div class="suite-panel" id="qpcrWrap" style="display:none"></div>
 
 <script>/* pako 2.1.0 (MIT/Zlib) */
 /*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */
@@ -477,8 +411,7 @@ function log() { if (typeof process=="undefined" || process.env.NODE_ENV=="devel
 
 (function(UTIF, pako){
 	
-// UTIF.JpegDecoder includes adapted, minified Mozilla PDF.js code.
-// Copyright 2014 Mozilla Foundation, Apache-2.0. See THIRD_PARTY_NOTICES.txt.
+// Following lines add a JPEG decoder  to UTIF.JpegDecoder
 (function(){var V="function"===typeof Symbol&&"symbol"===typeof Symbol.iterator?function(g){return typeof g}:function(g){return g&&"function"===typeof Symbol&&g.constructor===Symbol&&g!==Symbol.prototype?"symbol":typeof g},D=function(){function g(g){this.message="JPEG error: "+g}g.prototype=Error();g.prototype.name="JpegError";return g.constructor=g}(),P=function(){function g(g,D){this.message=g;this.g=D}g.prototype=Error();g.prototype.name="DNLMarkerError";return g.constructor=g}();(function(){function g(){this.M=
 null;this.B=-1}function W(a,d){for(var f=0,e=[],b,B,k=16;0<k&&!a[k-1];)k--;e.push({children:[],index:0});var l=e[0],r;for(b=0;b<k;b++){for(B=0;B<a[b];B++){l=e.pop();for(l.children[l.index]=d[f];0<l.index;)l=e.pop();l.index++;for(e.push(l);e.length<=b;)e.push(r={children:[],index:0}),l.children[l.index]=r.children,l=r;f++}b+1<k&&(e.push(r={children:[],index:0}),l.children[l.index]=r.children,l=r)}return e[0].children}function X(a,d,f,e,b,B,k,l,r){function n(){if(0<x)return x--,z>>x&1;z=a[d++];if(255===
 z){var c=a[d++];if(c){if(220===c&&g){d+=2;var b=a[d++]<<8|a[d++];if(0<b&&b!==f.g)throw new P("Found DNL marker (0xFFDC) while parsing scan data",b);}throw new D("unexpected marker "+(z<<8|c).toString(16));}}x=7;return z>>>7}function q(a){for(;;){a=a[n()];if("number"===typeof a)return a;if("object"!==("undefined"===typeof a?"undefined":V(a)))throw new D("invalid huffman sequence");}}function h(a){for(var c=0;0<a;)c=c<<1|n(),a--;return c}function c(a){if(1===a)return 1===n()?1:-1;var c=h(a);return c>=
@@ -1807,7 +1740,7 @@ function detectCenters(y0, h, refCx, count, minSep){
 
 function generateLanes(){
   if(!boxes.length){ alert("请先框选第一泳道。"); return; }
-  const t = boxes[0], N = Math.max(1, +$("laneCount").value);
+  const t = boxes[0], N = clamp(Math.floor(+$("laneCount").value),1,384);
   const centers = detectCenters(t.y, t.h, t.x+t.w/2, N, Math.max(4, Math.round(t.w*0.7)));
   if(centers){
     boxes = centers.map(c=>({x:Math.round(c-t.w/2), y:t.y, w:t.w, h:t.h}));
@@ -1841,7 +1774,9 @@ function computeAreas(){
 
 function doCompute(){
   if(!boxes.length){ alert("请先框选第一泳道并生成泳道。"); return; }
+  if(boxes.some(b=>b.x<0||b.y<0||b.x+b.w>imgW||b.y+b.h>imgH)){alert("ROI 超出图像，请检查泳道数与间距。");return}
   const areas = computeAreas();
+  if(mode==="ctrl" && areas.some(x=>!(x>0))){alert("内参信号为零，无法归一化。请检查选区。");return}
   const ref = clamp((+$("refLane").value)-1, 0, boxes.length-1);
   const factor = areas.map(a=> a/(areas[ref]||1));
   if(mode==="ctrl"){
@@ -1850,15 +1785,15 @@ function doCompute(){
     drawChart(areas, factor, ref);
     renderLoadInputs();
   } else {
-    if(!ctrlAreas.length){ alert("请先在内参图标签页算出内参 area。"); return; }
+    if(!ctrlAreas.length){ alert("请先在内参图标签页算出内参信号积分。"); return; }
     if(ctrlAreas.length !== areas.length){
-      alert(`泳道数不一致：内参 ${ctrlAreas.length} 道，目标 ${areas.length} 道。请让两者泳道数相同。`);
+      alert(`泳道数不一致：内参 ${ctrlAreas.length} 道，目标 ${areas.length} 道。请让两者泳道数相同。`); return;
     }
     tgtAreas = areas;
     renderTargetResult(areas, ctrlAreas);
     const rel = areas.map((a,i)=> ctrlAreas[i] ? a/ctrlAreas[i] : 0);
     drawChart(areas, rel, -1);
-    $("tgtInfo").innerHTML = '<div class="note">同泳道内参 area（来自①内参图）：'+
+    $("tgtInfo").innerHTML = '<div class="note">同泳道内参信号积分（来自内参图）：'+
       ctrlAreas.map((c,i)=>`${i+1}:${c.toFixed(0)}`).join(" ｜ ")+'</div>';
     groupStats = null; renderGroupInputs();
   }
@@ -1875,26 +1810,26 @@ function renderResult(areas, factor, ref, norm){
       (norm?`<td>${norm[i].toFixed(1)}</td>`:"")+"</tr>";
   });
   html += "</table>";
-  if(mode==="ctrl") html += `<div class="note">★ 为参考泳道（倍数=1.000）。把每泳道"倍数"用于修正目标蛋白：目标归一化 = 目标area ÷ 倍数。</div>`;
+  if(mode==="ctrl") html += `<div class="note">★ 为参考泳道（倍数=1.000）。目标蛋白页按同泳道的内参信号积分计算相对表达量。</div>`;
   else html += `<div class="note">已用内参倍数修正：目标归一化 = 目标area ÷ 内参倍数。</div>`;
   $("resultBox").innerHTML = html;
 }
 
-// 目标蛋白结果：相对表达量 = 目的蛋白 area ÷ 同泳道内参 area（不需要参考泳道）
+// 目标蛋白结果：相对表达量 = 目的蛋白 area ÷ 同泳道内参信号积分（不需要参考泳道）
 function renderTargetResult(areas, ctrlA){
   const rel = areas.map((a,i)=> (ctrlA[i] ? a/ctrlA[i] : null));
-  const base = (rel[0] && rel[0]!==0) ? rel[0] : 1;
-  let html = "<table><tr><th>泳道</th><th>目的蛋白 area</th><th>内参 area</th>"+
+  const base = rel[0];
+  let html = "<table><tr><th>泳道</th><th>目的蛋白 area</th><th>内参信号积分</th>"+
              "<th>相对表达量(目的÷内参)</th><th>相对倍数(泳道1=1)</th></tr>";
   for(let i=0;i<areas.length;i++){
     const c = ctrlA[i];
     html += `<tr><td>${i+1}</td><td>${areas[i].toFixed(0)}</td>`+
       `<td>${(c!=null?c.toFixed(0):"—")}</td>`+
       `<td class="val-good"><b>${rel[i]!=null?rel[i].toFixed(3):"—"}</b></td>`+
-      `<td>${rel[i]!=null?(rel[i]/base).toFixed(2):"—"}</td></tr>`;
+      `<td>${base&&rel[i]!=null?(rel[i]/base).toFixed(2):"—"}</td></tr>`;
   }
   html += "</table>";
-  html += `<div class="note"><b>相对表达量 = 目的蛋白 area ÷ 同泳道内参 area</b>——内参已承担消除上样差异的作用，`+
+  html += `<div class="note"><b>相对表达量 = 目的蛋白 area ÷ 同泳道内参信号积分</b>——内参已承担消除上样差异的作用，`+
     `所以本模式<b>不需要</b>设置参考泳道。最后一列仅是把泳道1当作 1 的展示基准，不影响结果。</div>`;
   $("resultBox").innerHTML = html;
 }
@@ -1958,6 +1893,7 @@ function calcLoad(){
 }
 
 /* ---------- 分组定量分析 ---------- */
+function escapeWB(v){return window.BQ.esc(v)}
 function renderGroupInputs(){
   const box = $("groupInputs");
   if(!tgtAreas.length || !ctrlAreas.length){ box.innerHTML='<span class="muted">先在上方计算相对表达量。</span>'; return; }
@@ -1970,8 +1906,8 @@ function renderGroupInputs(){
     const grp  = (oldG.length===n && oldG[i]) ? oldG[i] : (i<n/2 ? "A" : "B");
     html += `<div style="display:flex;align-items:center;gap:6px;margin:3px 0">
       <label style="width:44px">泳道${i+1}</label>
-      <input type="text" class="gname" style="width:86px" value="${name}">
-      <input type="text" class="ggrp" style="width:52px" value="${grp}">
+      <input type="text" class="gname" style="width:86px" value="${escapeWB(name)}">
+      <input type="text" class="ggrp" style="width:52px" value="${escapeWB(grp)}">
       <span class="pill">←组别</span></div>`;
   }
   box.innerHTML = html;
@@ -1981,7 +1917,7 @@ function refreshBaseGroupOptions(){
   const groups=[...new Set([...document.querySelectorAll(".ggrp")].map(e=>e.value.trim()).filter(Boolean))];
   const sel=$("baseGroup");
   const old=sel.value;
-  sel.innerHTML = groups.map(g=>`<option value="${g}">${g}</option>`).join("");
+  sel.innerHTML = groups.map(g=>`<option value="${escapeWB(g)}">${escapeWB(g)}</option>`).join("");
   if(groups.includes(old)) sel.value=old;
 }
 function calcGroup(){
@@ -2012,19 +1948,19 @@ function renderGroupResult(){
   const st=groupStats; if(!st) return;
   let html="<table><tr><th>泳道</th><th>样本</th><th>组别</th><th>目的÷内参</th><th>归一化值</th></tr>";
   for(let i=0;i<st.names.length;i++){
-    html+=`<tr><td>${i+1}</td><td>${st.names[i]}</td><td>${st.grps[i]}</td>`+
+    html+=`<tr><td>${i+1}</td><td>${escapeWB(st.names[i])}</td><td>${escapeWB(st.grps[i])}</td>`+
       `<td>${st.rel[i]!=null?st.rel[i].toFixed(4):"—"}</td>`+
       `<td class="val-good"><b>${st.norm[i]!=null?st.norm[i].toFixed(3):"—"}</b></td></tr>`;
   }
   html+="</table><div style='height:10px'></div>"+
     "<table><tr><th>组别</th><th>重复数</th><th>归一化均值</th><th>SD</th><th>SEM</th></tr>";
   st.stats.forEach(s=>{
-    html+=`<tr><td>${s.g}${s.g===st.base?" (对照)":""}</td><td>${s.n}</td>`+
+    html+=`<tr><td>${escapeWB(s.g)}${s.g===st.base?" (对照)":""}</td><td>${s.n}</td>`+
       `<td><b>${s.mean.toFixed(3)}</b></td><td>${s.sd.toFixed(3)}</td><td>${s.sem.toFixed(3)}</td></tr>`;
   });
   html+="</table>";
-  html+=`<div class="note">归一化 = (目的÷内参) ÷ 对照组(${st.base})的(目的÷内参)<b>均值</b>，因此对照组均值=1。`+
-    `注意：参考图里 average 用的是 AVEDEV（平均绝对偏差）而非 AVERAGE——用它当分母会得出 10~17 这种异常值，本工具按正确的均值实现。</div>`;
+  html+=`<div class="note">归一化 = (目的÷内参) ÷ 对照组(${escapeWB(st.base)})的(目的÷内参)<b>均值</b>，因此对照组均值=1。`+
+    `</div>`;
   $("groupResult").innerHTML=html;
   drawGroupChart();
 }
@@ -2157,7 +2093,8 @@ $("fileInput").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f) return;
   const name=(f.name||"").toLowerCase();
   const isTiff = /\.tif?f$/.test(name);
-  const onImg = im => { imgEl=im; imgW=im.width; imgH=im.height; fitCanvas(); boxes=[]; darkBands=null; buildImage(); redrawMain(); drawProfile(); };
+  const dest=mode;
+  const onImg = im => { if(dest!==mode){alert('导入时已切换模式，请重新选图。');return} window.BQ.invalidateWB(); imgEl=im; imgW=im.width; imgH=im.height; fitCanvas(); boxes=[]; darkBands=null; buildImage(); redrawMain(); drawProfile(); };
   if(isTiff){
     if(typeof UTIF==="undefined"){ alert("TIFF 解码库未加载，请将图片另存为 PNG 导入。"); return; }
     f.arrayBuffer().then(buf=>{
@@ -2212,7 +2149,7 @@ $("btnGroupExport").addEventListener("click",()=>{
   rows.push([]);
   rows.push(["group","n","mean_norm","SD","SEM"]);
   st.stats.forEach(s=>rows.push([s.g, s.n, s.mean.toFixed(4), s.sd.toFixed(4), s.sem.toFixed(4)]));
-  const csv="﻿"+rows.map(r=>r.join(",")).join("\n");
+  const csv="﻿"+window.BQ.csvRows(rows);
   const blob=new Blob([csv],{type:"text/csv"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="wb_quant_normalized.csv"; a.click();
@@ -2282,9 +2219,9 @@ function renderModeResults(){
   } else {
     $("resultTitle").textContent = "目标蛋白结果：相对表达量";
     if(!ctrlAreas.length){
-      $("tgtInfo").innerHTML = '<div class="note">请先在 <b>① 内参图</b> 标签页算出内参 area，再回到这里处理目标蛋白图。</div>';
+      $("tgtInfo").innerHTML = '<div class="note">请先在 <b>内参图</b> 标签页算出内参信号积分，再回到这里处理目标蛋白图。</div>';
     } else {
-      $("tgtInfo").innerHTML = '<div class="note">同泳道内参 area（来自①内参图）：'+
+      $("tgtInfo").innerHTML = '<div class="note">同泳道内参信号积分（来自内参图）：'+
         ctrlAreas.map((c,i)=>`${i+1}:${c.toFixed(0)}`).join(" ｜ ")+'</div>';
     }
     if(tgtAreas.length && ctrlAreas.length){
@@ -2299,7 +2236,12 @@ function renderModeResults(){
   }
 }
 function setMode(m){
-  if(m === mode) return;
+  if(m === mode){
+    applyModeUI();
+    if(m==='if') window.__ifOnShow?.();
+    if(m==='ctrl'||m==='tgt'){if(imgEl)fitCanvas();redrawMain();drawProfile();renderModeResults()}
+    return;
+  }
   if(mode==="ctrl" || mode==="tgt") saveState();
   mode = m;
   drawing = false; dragStart = dragCur = null; draggingBox = -1;
@@ -2316,6 +2258,7 @@ function setMode(m){
 }
 
 $("btnExport").addEventListener("click",()=>{
+  if(mode==="tgt"&&!tgtAreas.length){alert("请先计算相对表达量。");return}
   if(mode==="ctrl" && !ctrlAreas.length){ alert("请先计算内参。"); return; }
   const areas = mode==="ctrl" ? ctrlAreas : (tgtAreas.length ? tgtAreas : computeAreas());
   if(mode==="tgt" && !ctrlFactor.length){ alert("请先在内参模式计算倍数，再导出目标结果。"); return; }
@@ -2333,7 +2276,7 @@ $("btnExport").addEventListener("click",()=>{
     rows[0].push("load_orig_ug","load_suggested_ug");
     areas.forEach((a,i)=>rows[i+1].push(loadOrig[i]!=null?loadOrig[i]:"", loadAdj[i].toFixed(1)));
   }
-  const csv="﻿"+rows.map(r=>r.join(",")).join("\n");
+  const csv="﻿"+window.BQ.csvRows(rows);
   const blob=new Blob([csv],{type:"text/csv"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download=(mode==="ctrl"?"wb_ctrl_factors":"wb_relative_expression")+".csv"; a.click();
@@ -2855,6 +2798,38 @@ drawGroupChart();
     const blob=new Blob([csv],{type:"text/csv"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="if_colocalization.csv"; a.click();
   });
+  window.profileProjects={
+    clear(){
+      ifLoadSequence++;ifSourceImage=ifExportSource=ifImportInfo=ifScaleLine=ifRoiLine=ifProf=ifBgRect=null;
+      ifW=ifH=0;ifComposite=null;initCh();renderChList();refreshPreview();clearLp('等待导入');ifRedraw();drawProfile();
+      $('ifImportStatus').textContent='请导入图片';$('ifColoc').textContent='尚未分析。';
+    },
+    save(){
+      if(!ifExportSource)throw Error('请先导入合并图');
+      const {w,h,rgba}=ifExportSource,c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),w,h),0,0);
+      const ids=[...$('ifWrap').querySelectorAll('input[id]:not([type=file]),select[id],textarea[id]')].map(el=>el.id).join(' ');
+      return {name:ifImportInfo.name,src:c.toDataURL(),defs:currentDefinitions(),origin:ifClassificationOrigin,
+        ifScaleLine,ifRoiLine,ifBgRect,done:!!ifProf,values:BQ.inputs(ids),lpTitleEdited,lpFromProfile,lpX,lpSeries,lpOrigin};
+    },
+    async load(d){
+      if(!/^data:image\/png;base64,/.test(d.src))throw Error('缺少图像');
+      const blob=await (await fetch(d.src)).blob();
+      const ids=[...$('ifWrap').querySelectorAll('input[id]:not([type=file]),select[id],textarea[id]')].map(el=>el.id).join(' ');
+      BQ.restore(ids,d.values);const old=ifSourceImage;
+      await importMergedSource(new File([blob],d.name+'.png',{type:'image/png'}));
+      if(old===ifSourceImage)throw Error($('ifImportStatus').textContent);
+      ifImportInfo.name=d.name;BQ.restore(ids,d.values);
+      if(d.origin==='manual')applyVisibleDefinitions(d.defs);
+      else ifCh.filter(c=>c.imported).forEach((c,i)=>{const def=d.defs[i];if(def){c.name=def.name;c.color=def.color;c.enabled=def.enabled}});
+      ifScaleLine=d.ifScaleLine;ifRoiLine=d.ifRoiLine;ifBgRect=d.ifBgRect;
+      ifBgMode=$('ifBgMode').value;ifDualY=$('ifDualY').checked;ifSmooth=+$('ifSmooth').value;ifThresh=$('ifThresh').checked;
+      $('ifBgPick').style.display=ifBgMode==='roi'?'':'none';$('ifSmoothVal').textContent=ifSmooth;
+      renderChList();refreshAnalysis();updateScaleInfo();if(d.done&&ifRoiLine)ifAnalyze();
+      BQ.restore(ids,d.values);Object.assign(lpTitleEdited,d.lpTitleEdited);
+      lpFromProfile=d.lpFromProfile;lpX=d.lpX;lpSeries=d.lpSeries;lpOrigin=d.lpOrigin;renderLpSeries();drawLp();
+    }
+  };
   window.__ifOnShow=function(){ if(hasData()){ ifFit(); ifRedraw(); drawChannelPreview(); populateHeatSelects(); computeBackground(); } if(ifProf && ifProf.pos) drawProfile(); if(lpSeries && lpSeries.length) drawLp(); };
   renderChList();
   refreshPreview();
@@ -2929,172 +2904,6 @@ drawGroupChart();
 })();
 
 </script>
-<script>
-/* ===================== QRT-PCR 数据分析与作图（④） ===================== */
-(function(){
-  "use strict";
-  const $ = window.$ || (id=>document.getElementById(id));
-  const PALETTE=["#2f6fed","#e5484d","#16a34a","#d97706","#8b5cf6","#0891b2","#db2777","#0d9488"];
-  let genes=[];   // [{name, samples:[[ct,...],...]}]
-  let samples=[]; // [name,...]
-  let res=null;
-
-  function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
-  function mean(a){ if(!a||!a.length) return NaN; let s=0; for(const v of a)s+=v; return s/a.length; }
-  function std(a){ const m=mean(a); if(!a||a.length<2) return 0; let s=0; for(const v of a)s+=(v-m)*(v-m); return Math.sqrt(s/(a.length-1)); }
-  function sem(a){ return a&&a.length? std(a)/Math.sqrt(a.length):0; }
-  function stars(p){ if(isNaN(p)) return ""; if(p<0.001) return "***"; if(p<0.01) return "**"; if(p<0.05) return "*"; return "ns"; }
-  function gammln(xx){ let x=xx,y=xx,tmp=x+5.5; tmp-=(x+0.5)*Math.log(tmp); let ser=1.000000000190015; const G=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5]; for(let j=0;j<6;j++){ y++; ser+=G[j]/y; } return -tmp+Math.log(2.5066282746310005*ser/x); }
-  function betacf(a,b,x){ let qab=a+b,qap=a+1,qam=a-1; let c=1,d=1-qab*x/qap; if(Math.abs(d)<1e-30)d=1e-30; d=1/d; let h=d; for(let m=1;m<=200;m++){ const m2=2*m; let aa=m*(b-m)*x/((qam+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; h*=d*c; aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<1e-30)d=1e-30; c=1+aa/c; if(Math.abs(c)<1e-30)c=1e-30; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<1e-12) break; } return h; }
-  function betai(a,b,x){ if(x<=0) return 0; if(x>=1) return 1; const lbeta=Math.exp(gammln(a+b)-gammln(a)-gammln(b)+a*Math.log(x)+b*Math.log(1-x)); return x<(a+1)/(a+b+2)? lbeta*betacf(a,b,x)/a : 1-lbeta*betacf(b,a,1-x)/b; }
-  function tTestP(t,df){ if(isNaN(t)||df<1) return NaN; if(Math.abs(t)>1e9) return 0; const x=df/(df+t*t); return betai(df/2,0.5,x); }
-
-  const EXAMPLE=
-"基因\tControl\tTreatment\n"+
-"GAPDH\t20.1,20.3,20.0\t20.2,20.0,20.4\n"+
-"GeneA\t25.1,25.3,25.0\t22.1,22.4,21.9\n"+
-"GeneB\t24.0,24.2,23.9\t27.1,27.3,26.9";
-
-  function splitCells(line){ return line.split(/[\t,]+|\s{2,}/).map(s=>s.trim()).filter(s=>s!==""); }
-  function parseFloats(s){ return s.split(/[,;\s]+/).map(x=>parseFloat(x)).filter(v=>!isNaN(v)); }
-  function parsePaste(text){
-    const lines=text.split(/\r?\n/).filter(l=>l.trim()!=="");
-    if(!lines.length){ genes=[]; samples=[]; return; }
-    const head=splitCells(lines[0]);
-    let start=0;
-    if(head.length && isNaN(parseFloat(head[0]))){ samples=head.slice(1); start=1; }
-    else { samples=head.slice(1).map((_,i)=>"样本"+(i+1)); }
-    genes=[];
-    for(let i=start;i<lines.length;i++){
-      const cells=splitCells(lines[i]); if(cells.length<2) continue;
-      genes.push({name:cells[0], samples:cells.slice(1).map(parseFloats)});
-    }
-    const nS=Math.max(1,...genes.map(g=>g.samples.length));
-    for(const g of genes){ while(g.samples.length<nS) g.samples.push([]); }
-    buildGrid();
-  }
-  function buildGrid(){
-    const box=$("qpcrGrid"); if(!box) return;
-    let html='<table style="border-collapse:collapse;font-size:12px"><tr><th style="padding:6px;border:1px solid var(--line);background:#f6f8fb">基因 \\ 样本</th>';
-    samples.forEach((s,si)=>{ html+='<th style="padding:6px;border:1px solid var(--line);background:#f6f8fb"><input class="qsample" data-s="'+si+'" value="'+escapeHtml(s)+'" style="width:110px"></th>'; });
-    html+='</tr>';
-    genes.forEach((g,gi)=>{
-      html+='<tr><td style="padding:4px;border:1px solid var(--line)"><input class="qgene" data-g="'+gi+'" value="'+escapeHtml(g.name)+'" style="width:90px"></td>';
-      for(let si=0;si<samples.length;si++){
-        const cell=(g.samples[si]||[]).join(", ");
-        html+='<td style="padding:4px;border:1px solid var(--line)"><input class="qct" data-g="'+gi+'" data-s="'+si+'" value="'+escapeHtml(cell)+'" style="width:120px;font-family:monospace"></td>';
-      }
-      html+='</tr>';
-    });
-    html+='</table>';
-    box.innerHTML=html;
-    const rf=$("qpcrRef"), ct=$("qpcrCtrl");
-    rf.innerHTML=genes.map((g,i)=>'<option value="'+i+'">'+escapeHtml(g.name)+'</option>').join("");
-    ct.innerHTML=samples.map((s,i)=>'<option value="'+i+'">'+escapeHtml(s)+'</option>').join("");
-    if(genes.length) rf.value="0";
-    if(samples.length) ct.value="0";
-  }
-  function readGrid(){
-    const gEls=Array.from($("qpcrGrid").querySelectorAll(".qgene"));
-    const cEls=Array.from($("qpcrGrid").querySelectorAll(".qct"));
-    const sEls=Array.from($("qpcrGrid").querySelectorAll(".qsample"));
-    samples=sEls.map(e=>e.value.trim()||("样本"+(+e.dataset.s+1)));
-    genes=gEls.map(e=>({name:e.value.trim()||("基因"+(+e.dataset.g+1)), samples:[]}));
-    for(const e of cEls){ const gi=+e.dataset.g, si=+e.dataset.s; genes[gi].samples[si]=parseFloats(e.value); }
-    const nS=samples.length; for(const g of genes){ while(g.samples.length<nS) g.samples.push([]); }
-  }
-  function compute(){
-    if(!genes.length){ alert("请先粘贴并解析数据。"); return; }
-    readGrid();
-    const refIdx=+$("qpcrRef").value, ctrlIdx=+$("qpcrCtrl").value;
-    const E=Math.max(0.5,(+$("qpcrE").value||1));
-    const errType=$("qpcrErr").value, doTest=$("qpcrTest").value==="ttest";
-    const G=genes.length, S=samples.length;
-    const dCt=[];
-    for(let g=0;g<G;g++){ dCt[g]=[]; const ref=genes[refIdx].samples;
-      for(let s=0;s<S;s++){ const t=genes[g].samples[s]||[], r=ref[s]||[]; const n=Math.min(t.length,r.length); const arr=[]; for(let k=0;k<n;k++) arr.push(t[k]-r[k]); dCt[g][s]=arr; } }
-    const ctrlMean=[]; for(let g=0;g<G;g++) ctrlMean[g]=mean(dCt[g][ctrlIdx]);
-    const rq=[], rqMean=[], rqErr=[], pval=[];
-    for(let g=0;g<G;g++){ rq[g]=[]; rqMean[g]=[]; rqErr[g]=[]; pval[g]=[];
-      for(let s=0;s<S;s++){ const arr=dCt[g][s].map(d=>Math.pow(1+E, -(d-ctrlMean[g]))); rq[g][s]=arr; rqMean[g][s]=mean(arr); rqErr[g][s]= errType==="sem"?sem(arr):std(arr);
-        if(doTest && s!==ctrlIdx){ const a=dCt[g][s], b=dCt[g][ctrlIdx]; const ma=mean(a),mb=mean(b),va=std(a)**2,vb=std(b)**2,na=a.length,nb=b.length; if(na>=2&&nb>=2){ const se=Math.sqrt(va/na+vb/nb); const t=(ma-mb)/se; const df=Math.pow(va/na+vb/nb,2)/(Math.pow(va/na,2)/(na-1)+Math.pow(vb/nb,2)/(nb-1)); pval[g][s]=tTestP(t,df); } else pval[g][s]=NaN; }
-        else pval[g][s]=NaN;
-      } }
-    res={G,S,refIdx,ctrlIdx,E,errType,rqMean,rqErr,pval,dCt,ctrlMean,genes:genes.map(g=>g.name),samples:samples.slice()};
-    renderResult(); drawChart();
-  }
-  function renderResult(){
-    if(!res){ $("qpcrResult").innerHTML='<span class="muted">尚未计算。</span>'; return; }
-    let html='<table><tr><th>基因</th>';
-    res.samples.forEach(s=>html+='<th>'+escapeHtml(s)+' (RQ±'+(res.errType==="sem"?"SEM":"SD")+')</th>');
-    html+='<th>显著性 (vs '+escapeHtml(res.samples[res.ctrlIdx])+')</th></tr>';
-    for(let g=0;g<res.G;g++){ html+='<tr><td>'+escapeHtml(res.genes[g])+(g===res.refIdx?' <span class="pill">内参</span>':'')+'</td>';
-      for(let s=0;s<res.S;s++){ const sg=stars(res.pval[g][s]); html+='<td>'+(isNaN(res.rqMean[g][s])?'—':res.rqMean[g][s].toFixed(3)+(res.rqErr[g][s]?(sg?' <b>'+sg+'</b>':''):''))+'</td>'; }
-      html+='<td>'+(g===res.refIdx?'—':res.samples.map((s,s2)=> s2===res.ctrlIdx?'':(escapeHtml(s)+':'+(isNaN(res.pval[g][s2])?'—':(stars(res.pval[g][s2])||'ns')))).filter(Boolean).join(' '))+'</td></tr>';
-    }
-    html+='</table>';
-    $("qpcrResult").innerHTML=html;
-  }
-  function drawChart(){
-    const cv=$("qpcrChart"); if(!cv) return;
-    const w=Math.max(360, cv.clientWidth||720); cv.width=w; cv.height=380; const ctx=cv.getContext("2d");
-    ctx.clearRect(0,0,w,380);
-    if(!res){ ctx.fillStyle="#6b7280"; ctx.font="13px sans-serif"; ctx.fillText("请先「计算相对表达量」。",16,30); return; }
-    const padL=54,padR=14,padT=20,padB=66, pw=w-padL-padR, ph=380-padT-padB;
-    let ymax=1e-9; for(let g=0;g<res.G;g++) for(let s=0;s<res.S;s++){ const v=res.rqMean[g][s]+res.rqErr[g][s]; if(v>ymax)ymax=v; }
-    ymax=Math.max(ymax,1.2)*1.15;
-    const groupW=pw/res.G, inner=groupW*0.78, bw=inner/res.S;
-    ctx.strokeStyle="#eef1f5"; ctx.lineWidth=1; ctx.fillStyle="#1f2329"; ctx.font="11px sans-serif";
-    for(let g=0;g<=4;g++){ const yy=padT+ph*g/4; ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+pw,yy); ctx.stroke(); const val=ymax*(1-g/4); ctx.textAlign="right"; ctx.textBaseline="middle"; ctx.fillText(val.toFixed(val<10?1:0),padL-6,yy); }
-    ctx.strokeStyle="#1f2329"; ctx.lineWidth=1.2; ctx.strokeRect(padL,padT,pw,ph);
-    const y1=padT+(1-1/ymax)*ph; ctx.strokeStyle="#d97706"; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(padL,y1); ctx.lineTo(padL+pw,y1); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle="#d97706"; ctx.textAlign="left"; ctx.textBaseline="bottom"; ctx.fillText("对照=1",padL+4,y1-2);
-    ctx.fillStyle="#1f2329"; ctx.textAlign="center"; ctx.textBaseline="top"; ctx.font="12px sans-serif";
-    for(let g=0;g<res.G;g++){ const cx=padL+groupW*(g+0.5); ctx.fillText(res.genes[g], cx, padT+ph+8); }
-    for(let g=0;g<res.G;g++){
-      const gx=padL+groupW*g+(groupW-inner)/2;
-      for(let s=0;s<res.S;s++){
-        const v=res.rqMean[g][s]; if(isNaN(v)) continue; const x=gx+bw*s+bw*0.12, bw2=bw*0.76;
-        const yv=padT+(1-v/ymax)*ph, top=Math.max(yv,padT+ph);
-        ctx.fillStyle=PALETTE[s%PALETTE.length]; ctx.fillRect(x,top,bw2,padT+ph-top);
-        const err=res.rqErr[g][s]; if(err>0){ const ey1=padT+(1-(v+err)/ymax)*ph, cap=4; ctx.strokeStyle="#1f2329"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x+bw2/2,ey1); ctx.lineTo(x+bw2/2,top); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x+bw2/2-cap,ey1); ctx.lineTo(x+bw2/2+cap,ey1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x+bw2/2-cap,top); ctx.lineTo(x+bw2/2+cap,top); ctx.stroke(); }
-      }
-      let lvl=0;
-      for(let s=0;s<res.S;s++){ if(s===res.ctrlIdx) continue; const p=res.pval[g][s]; if(isNaN(p)) continue; const sg=stars(p); if(!sg) continue;
-        const xc=padL+groupW*g+(groupW-inner)/2, xctrl=xc+bw*res.ctrlIdx+bw*0.5, xs=xc+bw*s+bw*0.5;
-        const vC=res.rqMean[g][res.ctrlIdx], vS=res.rqMean[g][s];
-        const base=Math.max(vC,vS)+Math.max(res.rqErr[g][res.ctrlIdx],res.rqErr[g][s]);
-        const yb=padT+(1-(base+(lvl+0.6)*(ymax*0.06))/ymax)*ph;
-        ctx.strokeStyle="#1f2329"; ctx.lineWidth=1; const cap=4;
-        ctx.beginPath(); ctx.moveTo(xctrl,yb+6); ctx.lineTo(xctrl,yb); ctx.lineTo(xs,yb); ctx.lineTo(xs,yb+6); ctx.stroke();
-        ctx.fillStyle="#1f2329"; ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.font="11px sans-serif"; ctx.fillText(sg,(xctrl+xs)/2,yb-1);
-        lvl++;
-      }
-    }
-    ctx.fillStyle="#1f2329"; ctx.font="12px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.fillText("基因 (Gene)", padL+pw/2, 380-6);
-    let lx=padL+8; ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.font="11px sans-serif";
-    for(let s=0;s<res.S;s++){ ctx.fillStyle=PALETTE[s%PALETTE.length]; ctx.fillRect(lx,padT+6,12,9); ctx.fillStyle="#1f2329"; ctx.fillText(res.samples[s],lx+16,padT+10); lx+=ctx.measureText(res.samples[s]).width+30; }
-  }
-  function exportCsv(){
-    if(!res){ alert("请先计算。"); return; }
-    let rows=[["gene","sample","mean_RQ","err_"+(res.errType==="sem"?"SEM":"SD"),"deltaCt_mean","p_vs_control"]];
-    for(let g=0;g<res.G;g++) for(let s=0;s<res.S;s++){ rows.push([res.genes[g],res.samples[s], isNaN(res.rqMean[g][s])?"":res.rqMean[g][s].toFixed(4), res.rqErr[g][s].toFixed(4), res.dCt[g][s].length?mean(res.dCt[g][s]).toFixed(4):"", isNaN(res.pval[g][s])?"":res.pval[g][s].toFixed(4)]); }
-    const csv="﻿"+rows.map(r=>r.join(",")).join("\n");
-    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="qpcr_relative_expression.csv"; a.click();
-  }
-  function exportPng(){ const cv=$("qpcrChart"); const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="qpcr_chart.png"; a.click(); }
-
-  $("qpcrParse").addEventListener("click",()=>parsePaste($("qpcrPaste").value));
-  $("qpcrExample").addEventListener("click",()=>{ $("qpcrPaste").value=EXAMPLE; parsePaste(EXAMPLE); });
-  $("qpcrClear").addEventListener("click",()=>{ $("qpcrPaste").value=""; genes=[]; samples=[]; $("qpcrGrid").innerHTML=""; $("qpcrResult").innerHTML='<span class="muted">尚未计算。</span>'; res=null; drawChart(); });
-  $("qpcrCalc").addEventListener("click",compute);
-  $("qpcrCsv").addEventListener("click",exportCsv);
-  $("qpcrPng").addEventListener("click",exportPng);
-
-  window.__qpcrOnShow=function(){ if(res) drawChart(); };
-  $("qpcrPaste").value=EXAMPLE; parsePaste(EXAMPLE);
-})();
-</script>
-
 <script src="quant-core.js"></script>
 <script src="multiplex-core.js"></script>
 <script src="if-import.js"></script>
@@ -3103,5 +2912,14 @@ drawGroupChart();
 <script src="merged-ui.js"></script>
 <script src="workbench.js"></script>
 <script src="plot.js"></script>
+<script src="suite-core.js"></script>
+<script src="suite-ui.js"></script>
+<link rel="stylesheet" href="desk.css">
+<script src="charts.js"></script>
+<script src="expression.js"></script>
+<script src="prism-template.js"></script>
+<script src="studio.js"></script>
+<script src="images.js"></script>
+<script src="projects.js"></script>
 </body>
 </html>

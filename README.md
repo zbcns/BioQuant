@@ -1,8 +1,21 @@
-# BioQuant 0.4.6
+# BioQuant 0.5.0
 
-BioQuant is an offline Windows application for measuring and plotting signals in merged immunofluorescence images. The interface and detailed user guide are in Chinese. The app also includes experimental Western blot and qPCR tools.
+BioQuant is an offline Windows application for immunofluorescence images, Western blots and qPCR data. The interface and [user guide](app/help.html) are in Chinese. Analysis runs locally without an account.
 
-## Quick start
+## Download for Windows x64
+
+Download `BioQuant-0.5.0-Windows.exe` and `BioQuant-0.5.0-SHA256SUMS.txt` from the [0.5.0 release](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0). The portable executable is unsigned. In PowerShell, run `Get-FileHash .\BioQuant-0.5.0-Windows.exe -Algorithm SHA256` and compare the result with the checksum file.
+
+Save projects manually. Export important projects to JSON before upgrading, switching computers or clearing local application data.
+
+## What's new in 0.5.0
+
+- Save, search and restore projects locally. Reopen older merged-image projects when they contain a usable image.
+- Review qPCR data by sample, import CFX96 text tables and export results as CSV or HTML. The long-table format groups technical replicates by sample ID and gene within each group.
+- Reuse regions of interest across paired Western blot images and arrange labeled strips for PNG export.
+- Export qPCR and Western blot tables as Prism Column XML (`.pzfx`). Tests cover XML structure and synthetic templates. Compatibility inside GraphPad Prism remains unverified.
+
+## Run from source
 
 On Windows x64, install Node.js 22.12 or newer with npm. From the repository root, run the following commands.
 
@@ -15,15 +28,15 @@ For a browser preview, open [app/index.html](app/index.html) with the rest of th
 
 ## Measuring a line profile
 
-1. In **③ 免疫荧光共定位**, open a merged image and check the detected colors. You can sample a reference color from the image.
+1. In **荧光共定位**, open a merged image and check the detected colors. You can sample a reference color from the image.
 2. Choose **分析线**, draw a line and extract the intensity profiles. Export the marked image and the unsmoothed values as a CSV file.
-3. For measurements over a region, use **⑤** to draw regions of interest, set background corrections for RGB measurements and exclude annotations. Reuse the same sample ID for different fields from one biological sample.
+3. For measurements over a region, use **合并图定量** to draw regions of interest, set background corrections for RGB measurements and exclude annotations. Reuse the same sample ID for different fields from one biological sample.
 
 **Interpretation.** Display colors in a merged image cannot reliably recover the original fluorescence channels or establish biological colocalization. Supported 16-bit TIFF inputs retain their RGB values for measurement. Annotated PNG exports use an 8-bit preview.
 
 ## Tests and contributions
 
-Run `npm test` with Microsoft Edge installed. The tests cover image decoding, region measurements, sample aggregation, chart rendering and annotation export. Check changes against synthetic inputs with known expected values. Software tests alone cannot establish scientific validity for an experiment.
+With Microsoft Edge installed, run `npm test` for image decoding, region measurements, sample aggregation, qPCR calculations and exports. Run `npm run test:suite` for browser checks of project recovery, plotting and file exports. After `npm run build`, run `npm run test:release` to compare the packaged application code with the source and check the unpacked Windows app. Check changes against synthetic inputs with known expected values. Software tests alone cannot establish scientific validity for an experiment.
 
 When reporting an issue, include the software version, steps to reproduce it, expected behavior and actual behavior. Use synthetic examples and keep identifiable samples, unpublished images and saved lab projects out of public issues and pull requests.
 
@@ -33,9 +46,20 @@ Copyright © 2026 ZBCNS. BioQuant's original code is licensed under the [GNU Gen
 
 ## 中文使用说明
 
-Windows 本地科研图像分析 app。第③页导入合并图后自动识别可见颜色，生成颜色列表、预览和沿线分布。第⑤页继续采用一个“导入合并 IF 图”入口，进行 RGB 分量强度或可见颜色面积分析。WB 和 qPCR 保留原入口。
+Windows x64 离线科研工作台。前往 [0.5.0 发布页](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0) 下载便携版和 SHA-256 校验文件。程序未做代码签名。请手动保存项目，升级前先导出 JSON 备份。详见[使用说明](app/help.html)。
 
 首次使用源码时，在项目根目录运行 `npm ci` 安装依赖，然后运行 `npm start`。浏览器可直接打开 `app/index.html`，需保留同目录脚本。
+
+## 0.5.0 更新
+
+- 将相近功能归入 qPCR、WB、免疫荧光、图表与记录。工作台展示最近项目。无需账户。
+- 使用 IndexedDB 保存各工具的独立项目。支持文件夹、搜索、重命名、移动、回收站、恢复、另存副本及 JSON 备份。不会自动保存。启动新项目或导入同类型项目前请先保存当前数据。
+- 相对定量支持成对表、长表及旧矩阵，区分技术孔和生物学重复。输出逐样本 ΔCt、ΔΔCt、RQ、百分比、SD / SEM 和基于 ΔCt 的双侧 Welch 检验。比较未做多重校正。
+- 绝对定量支持按孔稀释倍数、独立样本 ID、标准曲线、偏差表、范围标识、组均值、log10 及对照归一化。Studio 支持 96 / 384 孔位、CFX96 导出文本表、扩增曲线查看、模拟数据及 QC 汇总。不解析仪器专有二进制文件。
+- WB 支持统一或跨图复制 ROI、同泳道内参归一化、分组统计、连续条带送往排版。排版页支持重排、标签、字号、图框、透明背景与多倍率 PNG。
+- qPCR 支持 CSV、SVG、PNG、HTML 报告和 Prism 数据表。WB 相对表达量与分组结果支持 CSV、SVG 和 Prism。直接写出的 .pzfx 是 Column 数据表。已有 Prism 图形可通过「套用 Prism 模板」填入结构匹配的 .pzfx 副本。依据 [GraphPad 文件集成说明](https://www.graphpad.com/support/faq/prism-integrated-saves-prism-files-instruments/) 与 [pzfx 表结构](https://rdrr.io/cran/pzfx/src/R/write_pzfx.R) 设计。已做 XML 结构和模拟模板测试，未在 GraphPad Prism 内验证。
+- 孔板日程用于规格、数量、备注与自定时间记录。此版不提供病毒用量、感染性滴度、空斑或培养配方计算。
+- 原 ③ 对应荧光共定位，⑤ 对应 IF 合并图定量。IF 合并图的 v1 至 v4 项目可由原入口或全局入口打开，格式限制见下文。
 
 ## 第③页：自动识别合并图中的颜色
 
@@ -116,8 +140,9 @@ v4 项目保存合并图、选区、颜色 / RGB 设置和分析结果。旧 v1 
 ## 开发与构建
 
 - `npm test`：数值、图像读取与边界条件检查。
+- `npm run test:suite` 在 Edge 中检查项目保存、恢复、分析和导出。构建后运行 `npm run test:release` 可核对应用代码并检查解包后的 Windows 程序。
 - 界面检查入口以 `package.json` 中脚本为准；设置 `BIOQUANT_BROWSER=1` 可使用 Edge 无头模式。
 - 原生界面检查的 `BIOQUANT_EXE` 应指向 `dist/win-unpacked/BioQuant.exe`；便携自解压启动器不传递 Playwright 注入参数。
-- `npm run build`：构建 Windows x64 便携版，生成 `dist/BioQuant-0.4.6-Windows.exe`。首次构建时可能需要联网获取打包工具。
+- `npm run build`：构建 Windows x64 便携版，生成 `dist/BioQuant-0.5.0-Windows.exe`。首次构建时可能需要联网获取打包工具。
 
-基础方法依据见 [IF 文献说明](docs/if-evidence.md)。多通道旧版的 [方法记录](docs/if-multiplex-evidence.md) 为历史文档，不是 0.4.1 合并图流程的操作说明。第三方 TIFF / 压缩库沿用原 HTML 内嵌版本与许可证声明；WB / qPCR 沿用原型。
+基础方法依据见 [IF 文献说明](docs/if-evidence.md)。多通道旧版的 [方法记录](docs/if-multiplex-evidence.md) 为历史文档，不是 0.4.1 合并图流程的操作说明。第三方 TIFF / 压缩库沿用原 HTML 内嵌版本与许可证声明。

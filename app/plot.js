@@ -5,7 +5,7 @@
  button.textContent = '数据作图';
  nav.append(button);
  const panel = document.createElement('section');
- panel.className = 'wrap';
+ panel.className = 'wrap'; panel.id='plotWrap';
  panel.hidden = true;
  panel.style.display = 'none';
  panel.innerHTML = `

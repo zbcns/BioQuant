@@ -13,5 +13,5 @@
  }
  arrange('wbWrap', ['profileCanvas', 'resultCard']);
  arrange('ifWrap', ['ifColoc']);
- arrange('qpcrWrap', ['qpcrResult', 'qpcrChart']);
+
 })();

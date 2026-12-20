@@ -1,6 +1,6 @@
 {
  "name": "bioquant-desktop",
- "version": "0.4.6",
+ "version": "0.5.0",
  "private": true,
  "description": "Local WB, fluorescence and qPCR analysis workspace",
  "author": "ZBCNS",
@@ -14,6 +14,8 @@
   "start": "electron .",
   "test": "node --test tests/*.test.cjs",
   "test:ui": "node tests/merged-ui.cjs",
+  "test:suite": "node tests/suite-ui.cjs",
+  "test:release": "node tests/release-check.cjs",
   "test:if": "node tests/merged-ui.cjs",
   "test:coloc": "node tests/coloc-ui.cjs",
   "test:red-purple": "node tests/coloc-red-purple.cjs",
@@ -43,6 +45,7 @@
   }
  },
  "devDependencies": {
+  "@electron/asar": "3.4.1",
   "electron": "45.3.4",
   "electron-builder": "26.18.0",
   "playwright": "1.65.1"

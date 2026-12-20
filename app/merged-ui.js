@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const q=window.BioQuant,m=window.BioQuantMultiplex,colors=window.BioQuantMerged,reader=window.BioQuantImport;
- const VERSION='0.4.6',MAX_BYTES=350*1024*1024,$=id=>document.getElementById(id);
+ const VERSION='0.5.0',MAX_BYTES=350*1024*1024,$=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=v=>v===null||v===undefined?'—':typeof v==='number'?Number(v.toFixed(4)).toString():Array.isArray(v)?v.join('；'):String(v);
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -10,7 +10,7 @@
  const panel=document.createElement('section');panel.id='quantWrap';panel.style.display='none';panel.innerHTML=`
  <style>#quantWrap .scroll{overflow:auto;max-width:100%}#quantWrap table{width:max-content;min-width:100%}#quantWrap th,#quantWrap td{white-space:nowrap}#quantWrap .minor{color:#64748b;font-size:12px}#qCanvas{max-width:100%;max-height:620px;width:auto;cursor:crosshair;background:#080c13}#qColors input[type=text]{width:100px}#qColors input[type=color]{width:36px;padding:1px}#qImportStatus{padding:9px;background:#eef6ff;border-radius:6px}#quantWrap .compact input[type=number]{width:95px}</style>
  <div class="wrap"><div>
- <div class="card"><h2>IF 合并图定量 <span class="tag">v0.4.6 · 一张图即可分析</span></h2>
+ <div class="card"><h2>IF 合并图定量 <span class="tag">v4 合并图流程 · 0.5.0 工作台</span></h2>
  <div class="row"><label><b>导入合并 IF 图</b> <input id="qFiles" type="file" accept="image/png,image/jpeg,.tif,.tiff" multiple></label><button id="qDemo">五色示例图</button></div>
  <p id="qImportStatus" role="status">支持 PNG、JPG 和单页彩色 TIFF。每张图作为一个视野，不需要单独导入通道。</p>
  <div class="row"><label>当前视野 <select id="qImages"></select></label><label>预览 <select id="qView"><option value="merged">原合并图</option><option value="R">红色分量</option><option value="G">绿色分量</option><option value="B">蓝色分量</option></select></label><label>显示增益 <input id="qGain" type="range" min="1" max="16" step="0.5" value="1"></label></div>
@@ -126,7 +126,9 @@
   const s=f.settings;if(!['R','G','B'].includes(s.nuclearId)||!Number.isFinite(s.nuclearThreshold)||s.nuclearThreshold<0||s.nuclearThreshold>fileMax||!Number.isInteger(s.minArea)||!Number.isInteger(s.maxArea)||s.minArea<1||s.maxArea<s.minArea||!Number.isFinite(s.seedDistance)||s.seedDistance<1||s.seedDistance>500)throw Error('项目核候选参数损坏');
   colors.measureColors(f,s.targets,{x:0,y:0,w:1,h:1},{toleranceDeg:s.toleranceDeg,minSaturation:s.minSaturation,minValue:s.minValue});
  }
- function saveProject(){const f=readField();if(f.settings.mode==='colors')readColorSettings();else saveRgb();for(const item of fields)validateField(item);const payload={format:'BioQuant-IF',version:4,softwareVersion:VERSION,active,fields:fields.map(item=>({...item,rgba:bytesBase64(item.rgba),channels:item.channels.map(c=>({...c,data:encodePlane(c)})),counts:null,countSignature:null,reviewed:false})),rows,objects,legacyRows};download('BioQuant-IF-merged-project.json',JSON.stringify(payload),'application/json');status('合并图项目已导出。');}
+ function snapshot(){const f=readField();if(f.settings.mode==='colors')readColorSettings();else saveRgb();for(const item of fields)validateField(item);const payload={format:'BioQuant-IF',version:4,softwareVersion:VERSION,active,fields:fields.map(item=>({...item,rgba:bytesBase64(item.rgba),channels:item.channels.map(c=>({...c,data:encodePlane(c)})),counts:null,countSignature:null,reviewed:false})),rows,objects,legacyRows};return payload}
+ window.mergedProjects={columns:()=>groups().map(g=>({name:[g.group,g.channel,condition(g.analysisKey)].join(' · '),values:g.samples.map(s=>s.value)})),clear(){fields=[];rows=[];objects=[];legacyRows=[];active=-1;poly=drag=null;list();render();status('请导入图片。')},save:snapshot,load:d=>openProject(new Blob([JSON.stringify(d)]))};
+ function saveProject(){const payload=snapshot();download('BioQuant-IF-merged-project.json',JSON.stringify(payload),'application/json');status('合并图项目已导出。');}
  function restoredField(raw){
   if(!raw||!Number.isInteger(raw.w)||!Number.isInteger(raw.h)||raw.w<1||raw.h<1||raw.w*raw.h>25000000||typeof raw.name!=='string'||!Array.isArray(raw.channels)||raw.channels.length!==3)throw Error('项目合并图结构损坏');
   const n=raw.w*raw.h,rgba=base64Bytes(raw.rgba);if(rgba.length!==n*4)throw Error('项目合并图像素长度损坏');
@@ -153,7 +155,7 @@
  async function openProject(file){
   if(!file)return;if(file.size>600*1024*1024)throw Error('项目超过 600 MB，请按样本拆分');const p=JSON.parse(await file.text());if(p.format!=='BioQuant-IF'||![1,2,3,4].includes(p.version))throw Error('项目格式不支持');const restored=p.version===4?p:migrate(p);if(!Array.isArray(restored.fields)||!restored.fields.length||!Array.isArray(restored.rows)||!Array.isArray(restored.objects))throw Error('项目结构不完整');const next=restored.fields.map(restoredField);if(totalBytes(next)>MAX_BYTES)throw Error('项目原始像素超过 350 MB');
   if(!restored.rows.every(r=>r&&['rgb','color','nuclei'].includes(r.kind)&&typeof r.sample==='string'&&typeof r.group==='string'&&typeof r.channel==='string'&&typeof r.analysisKey==='string'))throw Error('项目测量记录损坏');
-  if((fields.length||rows.length)&&!confirm('打开项目会替换当前 IF 工作区，未保存内容将丢失。继续？'))return;
+  if((fields.length||rows.length)&&!confirm('打开项目会替换当前 IF 工作区，未保存内容将丢失。继续？'))return false;
   fields=next;active=Number.isInteger(p.active)?Math.max(0,Math.min(p.active,fields.length-1)):0;rows=restored.rows;objects=restored.objects;legacyRows=restored.legacyRows??[];list();render();status('项目已恢复。'+(restored.skipped?'已跳过 '+restored.skipped+' 个没有合并图的旧视野。':'')+'核候选需重新检测检查。',true);
  }
  function methodExport(){
