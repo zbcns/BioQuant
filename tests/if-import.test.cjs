@@ -9,12 +9,11 @@ const importer=require('../app/if-import.js');
 // Execute the application's actual bundled codecs, rather than a mock of its
 // endian conversion. A regression in the embedded UTIF is caught by these tests.
 function bundledUtif(){
- const html=fs.readFileSync(path.join(__dirname,'..','app','index.html'),'utf8');
- const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+ const code=name=>fs.readFileSync(path.join(__dirname,'..','app',name),'utf8');
  const context={console,Uint8Array,Uint16Array,Uint32Array,Int16Array,Int32Array,Float32Array,Float64Array,ArrayBuffer,DataView};context.self=context;
  vm.createContext(context);
- vm.runInContext(scripts.find(s=>s.includes('pako 2.1.0')),context);
- vm.runInContext(scripts.find(s=>s.includes('UTIF.js 3.1.0')),context);
+ vm.runInContext(code('pako.js'),context);
+ vm.runInContext(code('utif.js'),context);
  return context.UTIF;
 }
 const utif=bundledUtif();

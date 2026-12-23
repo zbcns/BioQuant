@@ -4,7 +4,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
  const p=await browser.newPage({viewport:{width:1360,height:838},acceptDownloads:true});
- const errors=[];
+ const errors=[],outgoing=[];
+ p.on('request',r=>{if(/^(https?|wss?):/.test(r.url()))outgoing.push(r.url())});
+ p.on('console',msg=>{if(msg.type()==='error'&&/Content Security Policy/i.test(msg.text()))errors.push(msg.text())});
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
  p.on('dialog',async d=>{if(d.type()!=='confirm'){errors.push(d.message());console.error(d.message())}await d.accept()});
  p.setDefaultTimeout(5500);
@@ -41,6 +43,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await click('saveLocal');await p.fill('#projectName','Test ∆∆Ct');await click('okDialog');await p.waitForSelector('#projectDialog',{state:'hidden'});
  await p.reload();await p.click('#recent button');await p.waitForSelector('#qpcrResult svg');
  assert.equal((await download(p.locator('#qpcrCsv'))).toString(),relCsv);
+ const inProgress='Temporary unsaved changes';
+ await p.fill('#qpcrPaste',inProgress);
+ await nav('library');
+ await p.getByRole('button',{name:'只读预览',exact:true}).click();
+ await p.waitForSelector('#projectPreview[open]');
+ assert.equal(await p.textContent('#previewName'),'Test ∆∆Ct');
+ assert.match(await p.textContent('#previewMeta'),/只读预览/);
+ assert.match(await p.textContent('#previewData'),/Gene A/);
+ const backup=JSON.parse((await download(p.locator('#previewExport'))).toString().replace(/^\uFEFF/,''));
+ const expected=JSON.parse(json.toString().replace(/^\uFEFF/,''));
+ assert.deepEqual(backup.data,expected.data);
+ assert.equal(backup.name,'Test ∆∆Ct');
+ await click('previewClose');
+ await nav('rel');assert.equal(await p.inputValue('#qpcrPaste'),inProgress);
+ assert.deepEqual(outgoing,[]);
  await nav('library');await click('addFolder');await p.fill('#projectName','实验 A');await click('okDialog');
  const by=(el,t)=>p.locator(el+' button').filter({hasText:t}).first().click();
  await by('#folders','全部项目');await by('#projectList','重命名');await p.selectOption('#projectFolder',{label:'实验 A'});await click('okDialog');
@@ -90,7 +107,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await p.locator('#lyList .row').count(),2);
  await nav('merged');await click('qDemo');await round('merged');
  await nav('profile');await p.setInputFiles('#ifFileInput',{name:'profile.png',mimeType:'image/png',buffer:png});
- await p.waitForFunction(()=>document.querySelector('#ifImportStatus').textContent.includes('profile.png'));await round('profile');
+ await p.waitForFunction(()=>document.querySelector('#ifImportStatus').textContent.startsWith('profile.png：450'));await round('profile');
  await nav('plot');await round('plot');
  for(const k of ['wb','merged','profile']){
    await nav('home');await click('newHome');await p.selectOption('#projectKind',k);await click('okDialog');

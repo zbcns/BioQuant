@@ -44,7 +44,7 @@
     nav.append(node);tabNodes[k]=node;
     if(!node.dataset.suiteTab)node.addEventListener('click',()=>navigate(k));
   }
-  nav.insertAdjacentHTML('beforeend','<div class="version"><i></i> 本地运行 <b>v0.5.0</b></div>');
+  nav.insertAdjacentHTML('beforeend','<div class="version"><i></i> 离线免费版 <b>v0.6.0</b></div>');
   document.addEventListener('desk:navigate',e=>navigate(Object.keys(tabs).find(k=>tabs[k]===e.detail)));
   $('brand').onclick=()=>go('home');
   const cards=[
@@ -66,10 +66,11 @@
       <svg class="art" viewBox="0 0 96 60">${art[k]}</svg>
       <div class="toolIcon">${icon(k)}</div><h3>${t}</h3><p>${desc}</p>
       <div>${links.map(x=>`<button data-go="${x}">${names[x]} <span>↗</span></button>`).join('')}</div>
-    </article>`).join('')}</div></main>
-    <aside><div class="card"><h2>最近项目 <button id="seeAll">查看全部 →</button></h2><div id="recent"></div></div>
+    </article>`).join('')}</div>
+    <div class="card history"><h2>最近项目 <button id="seeAll">查看全部 →</button></h2><div id="recent"></div></div></main>
+    <aside>
     <div class="card tips"><h2>快速开始</h2><button data-go="studio">导入仪器 Ct 表 <span>→</span></button><button data-go="layout">拼排 WB / IF 图片 <span>→</span></button><button id="openHome">打开 JSON 项目 <span>→</span></button></div>
-    <p class="foot">数据保存在此设备。重要项目可另存为 JSON 文件备份。</p></aside></div>`;
+    <div class="card tips"><h2>本地项目</h2><p class="sub">所有工具均可离线使用。请手动保存项目，升级或换机前导出 JSON 备份。</p><button data-go="library">预览与备份 <span>→</span></button></div></aside></div>`;
   $('suiteHome').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   $('seeAll').onclick=()=>go('library');
   $('suiteLibrary').innerHTML=`<div class="pageTitle"><h2>本地项目</h2><p>管理已保存的项目，移入回收站后可随时恢复。</p></div>
@@ -98,6 +99,37 @@
     });
   }
   const get=id=>tx('data',false,s=>s('data').get(id));
+  const preview=document.createElement('dialog');
+  preview.id='projectPreview';
+  preview.setAttribute('aria-labelledby','previewName');
+  preview.innerHTML=`<h2 id="previewName"></h2><p id="previewMeta"></p>
+    <p>只读预览仅展示部分已保存的记录。导出的 JSON 包含完整项目。</p>
+    <pre id="previewData"></pre><div class="row"><button id="previewClose">关闭</button>
+    <button id="previewExport" class="primary">导出完整 JSON</button></div>`;
+  document.body.append(preview);
+  $('previewClose').onclick=()=>preview.close();
+  preview.onclose=()=>{$('previewData').textContent='';$('previewExport').onclick=null};
+  async function previewRecord(p){
+    const data=await get(p.id);
+    if(!data)throw Error('项目数据不存在');
+    let budget=160;
+    function sample(v,depth=0){
+      if(--budget<0||depth>6)return '…';
+      if(typeof v==='string'&&v.length>500)return v.slice(0,80)+'…';
+      if(ArrayBuffer.isView(v)||v instanceof ArrayBuffer)return '['+v.byteLength+' 字节]';
+      if(Array.isArray(v))return v.slice(0,12).map(x=>sample(x,depth+1)).concat(v.length>12?['…']:[]);
+      if(v&&typeof v==='object'){
+        const keys=Object.keys(v);
+        return Object.fromEntries(keys.slice(0,30).map(k=>[k.slice(0,100),sample(v[k],depth+1)]));
+      }
+      return v;
+    }
+    $('previewName').textContent=p.name;
+    $('previewMeta').textContent=title(p.kind)+' · '+date(p.time)+' · 只读预览';
+    $('previewData').textContent=JSON.stringify(sample(data),null,2);
+    $('previewExport').onclick=busy(()=>exportFile(p,data));
+    preview.showModal();
+  }
   let folders=[];
   const refresh=busy(async()=>{
     [records,folders]=await Promise.all(['index','folders'].map(key=>tx(key,false,s=>s(key).getAll())));
@@ -147,7 +179,8 @@
       const row=document.createElement('section');row.className='projectRow';list.append(row);
       row.innerHTML=`<div><strong>${esc(p.name)}</strong><small>${title(p.kind)} · ${esc(folders.find(f=>f.id===p.folder)?.name||'未分类')} · ${date(p.time)}</small></div>`;
       if(!trash){
-        button(row,'继续分析',busy(()=>openRecord(p))).className='primary';
+        button(row,'打开项目',busy(()=>openRecord(p))).className='primary';
+        button(row,'只读预览',busy(()=>previewRecord(p)));
         button(row,'重命名 / 移动',()=>dialog('rename',p));
         button(row,'导出',busy(async()=>exportFile(p,await get(p.id))));
       }

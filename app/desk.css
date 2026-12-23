@@ -81,7 +81,17 @@ body .suite-panel .sub{margin:6px 0 12px}
 .tool button span{font-family:Arial;font-size:11px;margin-left:2px}
 .dashboard aside button,#folders button{border:0;width:100%;text-align:left;padding:10px 0}
 .dashboard aside .card h2{justify-content:space-between;font-size:15px}
-.dashboard aside #seeAll{width:auto;padding:0;color:var(--brand);font-size:12px}
+.history{margin-top:18px}
+.history h2{display:flex;align-items:center;justify-content:space-between}
+.history #seeAll{border:0;padding:0;color:var(--brand);font-size:13px}
+#recent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#recent .empty{grid-column:1/-1;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 0}
+#recent .empty svg{margin:0;width:22px;height:22px}
+.history #recent button{min-width:0;width:100%;border:0;border-top:1px solid #edf1f6;text-align:left;padding:11px 0}
+.history #recent strong,.history #recent small{display:block}
+#projectPreview{width:min(660px,94vw);min-width:0;max-height:92vh;overflow:auto;overflow-wrap:anywhere}
+#projectPreview p{font-size:13px;line-height:1.65;color:var(--muted)}
+#previewData{overflow:auto;max-height:45vh;white-space:pre-wrap;padding:14px;background:#f2f6fb;font-size:13px;border-radius:8px}
 #recent button,.tips button{border-top:1px solid #edf1f6;border-radius:0}
 .tips span{float:right}
 .empty{display:grid;justify-items:center;color:var(--muted);font-size:12px;gap:4px;padding:30px 0}
@@ -127,6 +137,7 @@ dialog .formRows :is(input[type=text],select){width:235px;max-width:75%;padding:
   .foot{display:none}
 }
 @media(max-width:770px){
+  #recent{grid-template-columns:1fr}
   body{grid-template-columns:122px minmax(0,1fr)}
   .tabs{padding:9px 5px}
   .tabs .tab{padding:8px;gap:6px;font-size:12px}

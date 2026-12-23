@@ -85,7 +85,7 @@
     BQ.templateButton(b,name,()=>tables);
     b.children[0].onclick=guard(()=>download(name+'.pzfx',S.pzfx(tables),'application/xml'));
     b.children[1].onclick=()=>BQ.prismDialog(S.prismColumn(tables.flatMap(t=>t.groups.map(g=>({...g,name:(tables.length>1?t.title+' · ':'')+g.name})))),name,'Column 表 · 每列保留独立重复');
-    if(html)b.children[2].onclick=()=>download(name+'.html',`<!doctype html><meta charset="utf-8"><title>BioQuant · ${esc(name)}</title><style>body{max-width:1100px;margin:40px auto;font:14px/1.7 "Microsoft YaHei",sans-serif;color:#172f54}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ccc;text-align:center;padding:5px}svg{max-width:100%;height:auto}button{display:none}details>*{display:block}</style><h1>BioQuant · ${esc(name)}</h1><p>0.5.0 · ${new Date().toLocaleString()}</p>${html()}`,'text/html;charset=utf-8');
+    if(html)b.children[2].onclick=()=>download(name+'.html',`<!doctype html><meta charset="utf-8"><title>BioQuant · ${esc(name)}</title><style>body{max-width:1100px;margin:40px auto;font:14px/1.7 "Microsoft YaHei",sans-serif;color:#172f54}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ccc;text-align:center;padding:5px}svg{max-width:100%;height:auto}button{display:none}details>*{display:block}</style><h1>BioQuant · ${esc(name)}</h1><p>0.6.0 · ${new Date().toLocaleString()}</p>${html()}`,'text/html;charset=utf-8');
   }
   Object.assign(BQ,{fmt,bars,curves,standard,actions,formats});
 })();

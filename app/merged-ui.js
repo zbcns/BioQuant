@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const q=window.BioQuant,m=window.BioQuantMultiplex,colors=window.BioQuantMerged,reader=window.BioQuantImport;
- const VERSION='0.5.0',MAX_BYTES=350*1024*1024,$=id=>document.getElementById(id);
+ const VERSION='0.6.0',MAX_BYTES=350*1024*1024,$=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=v=>v===null||v===undefined?'—':typeof v==='number'?Number(v.toFixed(4)).toString():Array.isArray(v)?v.join('；'):String(v);
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -10,7 +10,7 @@
  const panel=document.createElement('section');panel.id='quantWrap';panel.style.display='none';panel.innerHTML=`
  <style>#quantWrap .scroll{overflow:auto;max-width:100%}#quantWrap table{width:max-content;min-width:100%}#quantWrap th,#quantWrap td{white-space:nowrap}#quantWrap .minor{color:#64748b;font-size:12px}#qCanvas{max-width:100%;max-height:620px;width:auto;cursor:crosshair;background:#080c13}#qColors input[type=text]{width:100px}#qColors input[type=color]{width:36px;padding:1px}#qImportStatus{padding:9px;background:#eef6ff;border-radius:6px}#quantWrap .compact input[type=number]{width:95px}</style>
  <div class="wrap"><div>
- <div class="card"><h2>IF 合并图定量 <span class="tag">v4 合并图流程 · 0.5.0 工作台</span></h2>
+ <div class="card"><h2>IF 合并图定量 <span class="tag">v4 合并图流程 · 0.6.0 工作台</span></h2>
  <div class="row"><label><b>导入合并 IF 图</b> <input id="qFiles" type="file" accept="image/png,image/jpeg,.tif,.tiff" multiple></label><button id="qDemo">五色示例图</button></div>
  <p id="qImportStatus" role="status">支持 PNG、JPG 和单页彩色 TIFF。每张图作为一个视野，不需要单独导入通道。</p>
  <div class="row"><label>当前视野 <select id="qImages"></select></label><label>预览 <select id="qView"><option value="merged">原合并图</option><option value="R">红色分量</option><option value="G">绿色分量</option><option value="B">蓝色分量</option></select></label><label>显示增益 <input id="qGain" type="range" min="1" max="16" step="0.5" value="1"></label></div>

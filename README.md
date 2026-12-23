@@ -1,14 +1,24 @@
-# BioQuant 0.5.0
+# BioQuant 0.6.0
 
 BioQuant is an offline Windows application for immunofluorescence images, Western blots and qPCR data. The interface and [user guide](app/help.html) are in Chinese. Analysis runs locally without an account.
 
+[Windows x64 免费下载](https://github.com/zbcns/BioQuant/releases/download/v0.6.0/BioQuant-0.6.0-Windows.exe) · [中文使用说明](#中文使用说明)
+
 ## Download for Windows x64
 
-Download `BioQuant-0.5.0-Windows.exe` and `BioQuant-0.5.0-SHA256SUMS.txt` from the [0.5.0 release](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0). The portable executable is unsigned. In PowerShell, run `Get-FileHash .\BioQuant-0.5.0-Windows.exe -Algorithm SHA256` and compare the result with the checksum file.
+Download `BioQuant-0.6.0-Windows.exe` and `BioQuant-0.6.0-SHA256SUMS.txt` from the [0.6.0 release](https://github.com/zbcns/BioQuant/releases/tag/v0.6.0). The portable executable is unsigned. In PowerShell, run `Get-FileHash .\BioQuant-0.6.0-Windows.exe -Algorithm SHA256` and compare the result with the checksum file.
 
 Save projects manually. Export important projects to JSON before upgrading, switching computers or clearing local application data.
 
-## What's new in 0.5.0
+## What's new in 0.6.0
+
+This free offline release keeps the existing project format, analysis methods and GPL-3.0-only license. All included tools work without registration or activation.
+
+- Find recent projects below the analysis tools. Open **本地项目 → 只读预览** to inspect a saved project without replacing work in progress. The preview is shortened. Use **导出完整 JSON** for a full backup.
+- Opening the Windows app again brings the running window to the front. The desktop session blocks HTTP, HTTPS and WebSocket requests. Scripts and TIFF decoders load from local files.
+- [Version 0.5.0](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0) remains available. Keep a JSON backup of important work when upgrading.
+
+## Analysis and project tools
 
 - Save, search and restore projects locally. Reopen older merged-image projects when they contain a usable image.
 - Review qPCR data by sample, import CFX96 text tables and export results as CSV or HTML. The long-table format groups technical replicates by sample ID and gene within each group.
@@ -46,11 +56,18 @@ Copyright © 2026 ZBCNS. BioQuant's original code is licensed under the [GNU Gen
 
 ## 中文使用说明
 
-Windows x64 离线科研工作台。前往 [0.5.0 发布页](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0) 下载便携版和 SHA-256 校验文件。程序未做代码签名。请手动保存项目，升级前先导出 JSON 备份。详见[使用说明](app/help.html)。
+Windows x64 离线科研工作台。前往 [0.6.0 发布页](https://github.com/zbcns/BioQuant/releases/tag/v0.6.0) 下载便携版和 SHA-256 校验文件。程序未做代码签名。请手动保存项目，升级前先导出 JSON 备份。详见[使用说明](app/help.html)。
 
 首次使用源码时，在项目根目录运行 `npm ci` 安装依赖，然后运行 `npm start`。浏览器可直接打开 `app/index.html`，需保留同目录脚本。
 
-## 0.5.0 更新
+## 0.6.0 免费版更新
+
+- 全部内置功能可离线使用，无需注册、登录或激活。沿用 0.5.0 的项目格式和分析方法。
+- 最近项目移至分析工具下方。在「本地项目」点击「只读预览」，可先查看已保存的数据摘要，不会覆盖当前编辑内容。点「导出完整 JSON」可以备份全部项目内容。
+- 再次启动桌面程序会回到已有窗口。脚本和 TIFF 解码器从本地加载，桌面程序阻止页面发出 HTTP、HTTPS 和 WebSocket 请求。
+- [0.5.0 旧版](https://github.com/zbcns/BioQuant/releases/tag/v0.5.0) 仍可下载。升级前请手动保存项目并导出 JSON 备份。
+
+## 功能概览
 
 - 将相近功能归入 qPCR、WB、免疫荧光、图表与记录。工作台展示最近项目。无需账户。
 - 使用 IndexedDB 保存各工具的独立项目。支持文件夹、搜索、重命名、移动、回收站、恢复、另存副本及 JSON 备份。不会自动保存。启动新项目或导入同类型项目前请先保存当前数据。
@@ -143,6 +160,6 @@ v4 项目保存合并图、选区、颜色 / RGB 设置和分析结果。旧 v1 
 - `npm run test:suite` 在 Edge 中检查项目保存、恢复、分析和导出。构建后运行 `npm run test:release` 可核对应用代码并检查解包后的 Windows 程序。
 - 界面检查入口以 `package.json` 中脚本为准；设置 `BIOQUANT_BROWSER=1` 可使用 Edge 无头模式。
 - 原生界面检查的 `BIOQUANT_EXE` 应指向 `dist/win-unpacked/BioQuant.exe`；便携自解压启动器不传递 Playwright 注入参数。
-- `npm run build`：构建 Windows x64 便携版，生成 `dist/BioQuant-0.5.0-Windows.exe`。首次构建时可能需要联网获取打包工具。
+- `npm run build`：构建 Windows x64 便携版，生成 `dist/BioQuant-0.6.0-Windows.exe`。首次构建时可能需要联网获取打包工具。
 
 基础方法依据见 [IF 文献说明](docs/if-evidence.md)。多通道旧版的 [方法记录](docs/if-multiplex-evidence.md) 为历史文档，不是 0.4.1 合并图流程的操作说明。第三方 TIFF / 压缩库沿用原 HTML 内嵌版本与许可证声明。

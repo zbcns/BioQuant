@@ -7,12 +7,11 @@ const {deflateSync}=require('node:zlib');
 const importer=require('../app/if-import.js');
 
 function bundledUtif(){
- const html=fs.readFileSync(path.join(__dirname,'..','app','index.html'),'utf8');
- const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+ const code=name=>fs.readFileSync(path.join(__dirname,'..','app',name),'utf8');
  const context={console,Uint8Array,Uint16Array,Uint32Array,Int16Array,Int32Array,Float32Array,Float64Array,ArrayBuffer,DataView};context.self=context;
  vm.createContext(context);
- vm.runInContext(scripts.find(s=>s.includes('pako 2.1.0')),context);
- vm.runInContext(scripts.find(s=>s.includes('UTIF.js 3.1.0')),context);
+ vm.runInContext(code('pako.js'),context);
+ vm.runInContext(code('utif.js'),context);
  return context.UTIF;
 }
 const utif=bundledUtif();
@@ -152,11 +151,9 @@ test('real browser reads merged PNG/JPEG/native TIFF and falls back when ImageBi
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const html=fs.readFileSync(path.join(__dirname,'..','app','index.html'),'utf8');
-  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-  await page.addScriptTag({content:scripts.find(s=>s.includes('pako 2.1.0'))});
-  await page.addScriptTag({content:scripts.find(s=>s.includes('UTIF.js 3.1.0'))});
-  await page.addScriptTag({path:path.join(__dirname,'..','app','if-import.js')});
+  for(const file of ['pako.js','utif.js','if-import.js']){
+    await page.addScriptTag({path:path.join(__dirname,'..','app',file)});
+  }
   const tiff=makeTiff([1,4096,65535,65000,12345,256],{little:false,w:2,h:1,photometric:2,samples:3,compression:8,predictor:2});
   const result=await page.evaluate(async bytes=>{
    const file=async(type,rgba,name)=>{

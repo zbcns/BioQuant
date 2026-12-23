@@ -1,5 +1,5 @@
-Third-party code in app/index.html
-==================================
+Third-party code in app/utif.js and app/pako.js
+===============================================
 
 UTIF.js 3.1.0
 https://github.com/photopea/UTIF.js
